@@ -13,19 +13,15 @@ flowchart TB
     AUTH["Authentication"]
     FS[("Firestore")]
     STG["Cloud Storage<br/>gift photos"]
-    CF["Cloud Functions<br/>sendReminders (weekly)"]
-    FCM["FCM (Web Push)"]
   end
 
   PWA --> AUTH
   PWA -->|SDK + rules| FS
   PWA --> STG
-  CF -->|Admin SDK| FS
-  CF --> FCM -->|push| PWA
   PWA <--> IDB
 ```
 
-The PWA reads and writes Firestore and Storage directly, guarded by `firestore.rules` and `storage.rules`. The suggestion engine runs in the browser over the history of the user's calendars (brief, section 4.4). The only Cloud Function is the weekly reminder, see [Reminders](#reminders).
+The PWA reads and writes Firestore and Storage directly, guarded by `firestore.rules` and `storage.rules`. The suggestion engine runs in the browser over the history of the user's calendars (brief, section 4.4).
 
 ## Code layout
 
@@ -41,7 +37,6 @@ The PWA reads and writes Firestore and Storage directly, guarded by `firestore.r
 | `src/i18n/` | i18next setup and the `pt`, `en`, `de` and `fr` locales |
 | `src/styles/globals.css` | Tailwind theme tokens and base components, see [`visual-identity.md`](./visual-identity.md) |
 | `public/` | Icons and illustrations cropped from `docs/assets/` |
-| `functions/` | Cloud Functions (`sendReminders`), its own package and lockfile; `npm run check` builds it |
 | `scripts/` | Node scripts run with `tsx`: changelog check, Excel import ([`importing-the-excel.md`](./importing-the-excel.md)) |
 
 ## Data model
@@ -54,7 +49,6 @@ calendars/{cid}                  year, person, name, startDate, dayCount, allowR
                                  memberIds[], members{uid: {name, email}}, invitedEmails[]
   feedback/{fid}                 gift, action (accepted | dismissed), at
 people/{uid}                     name, email, status (pending | approved | rejected), admin?
-users/{uid}                      fcmTokens[], language
 ```
 
 A **calendar** is what people share, one by one: two parents can each keep a secret calendar for the other and fill the children's together. A new calendar is only its creator's. `memberIds` is there for the "my calendars" query, `members` for showing names; the rules keep them in step. Everyone in a calendar can do everything in it: edit, invite, take others out, leave and delete it. Nobody is added without accepting an invite, and the last one in can only delete it.
@@ -69,7 +63,7 @@ The **admin** approves, rejects or blocks accounts in Settings, and the home pag
 
 A calendar keeps its days in a map keyed by day number, so a year of history is one document per calendar. Days are written by field path (`days.5`), so two people editing different days never overwrite each other. A missing key is an empty day.
 
-The **sack** holds a calendar's gifts without a day yet, in the same document, keyed by ids that sort by when they went in. Putting a gift on a day, or back in the sack, is one write that deletes it from one map and sets it in the other. The progress and the weekly reminder count the sack towards the empty days, the furthest along first; gifts past that are spare ideas. Two people moving the same gift offline at the same time can end up with it on two days: preventing that would take a transaction, and transactions need a connection.
+The **sack** holds a calendar's gifts without a day yet, in the same document, keyed by ids that sort by when they went in. Putting a gift on a day, or back in the sack, is one write that deletes it from one map and sets it in the other. The progress counts the sack towards the empty days, the furthest along first; gifts past that are spare ideas. Two people moving the same gift offline at the same time can end up with it on two days: preventing that would take a transaction, and transactions need a connection.
 
 **Spreading the sack** ([`src/domain/distribute.ts`](../src/domain/distribute.ts)) spreads the gifts over the empty days, after a preview, and never moves a gift already on a day. Each gift goes to the longest stretch between filled days, the calendar's ends counting as filled, so 9 gifts in 24 days land every 2 or 3 days instead of on the first 9. With more gifts than empty days, the furthest along go first. Gifts that share a tag are kept apart, counting the filled days: each day prefers a gift far enough from the last one with its tag (the days left divided by how many gifts have that tag), then the most common tag, so it does not bunch up at the end. All the moves are one write.
 
@@ -79,7 +73,7 @@ The **sack** holds a calendar's gifts without a day yet, in the same document, k
 
 **Photos** live in Storage at `calendars/{cid}/photos/{day}-{timestamp}.jpg` (`sack-{id}-{timestamp}.jpg` for a gift in the sack, a name it keeps when it moves), shrunk in the browser to a JPEG of at most 1280px a side, next to a 320px copy (`…-thumb.jpg`) for grid doors and list rows. The day keeps the path, to delete the files, and both download URLs, so the photo shows offline from the service worker cache. Uploads need a connection: Storage has no offline queue. Emptying a day or deleting a calendar deletes its photos.
 
-A gift has a name, a photo or both: `gift` is empty for a gift that is only a photo, and such a gift counts as filled everywhere a named one does (progress, filters, the reminder). Choosing a photo for an empty day or in the sack creates the gift straight away.
+A gift has a name, a photo or both: `gift` is empty for a gift that is only a photo, and such a gift counts as filled everywhere a named one does (progress and filters). Choosing a photo for an empty day or in the sack creates the gift straight away.
 
 Rules: [`firestore.rules`](../firestore.rules) and [`storage.rules`](../storage.rules), tested together in [`firestore.rules.test.ts`](../firestore.rules.test.ts) against the emulators. Storage rules read who is in the calendar from Firestore. Indexes: [`firestore.indexes.json`](../firestore.indexes.json).
 
@@ -94,12 +88,6 @@ Rules: [`firestore.rules`](../firestore.rules) and [`storage.rules`](../storage.
 - A calendar has an age range: child (up to 12), teen (13 to 17) or adult, the default for calendars from before it. Gifts for other people only come from calendars of the same age range, and the catalog adds the ideas for that range, so a child is never offered a wine tasting. The person's own gifts count whatever their range then.
 - In a shared calendar, gifts for other people only come from calendars everyone in it can see (`sourcesFor`). A calendar kept secret from someone never surfaces in one they share, neither on screen nor in the feedback a dismissed suggestion leaves there.
 - With repeats off, gifts already in the calendar are left out. A small hash of calendar, day and gift breaks ties, so each day shows a different order but the same day always shows the same one.
-
-## Reminders
-
-Opt-in per device, in Settings, shown only when `VITE_FIREBASE_VAPID_KEY` is set. Turning it on asks for notification permission, gets an FCM token for the app's service worker ([`src/services/push.ts`](../src/services/push.ts)) and adds it to `users/{uid}.fcmTokens`, with the interface language.
-
-[`functions/src/index.ts`](../functions/src/index.ts) runs on Sundays at 18:00 Lisbon time and does nothing outside 1 November to 24 December. For each person in a calendar of the year it counts what is left across their calendars (to buy, to wrap, days to fill) and, if they have tokens, sends a data message: title, body, link to the To do page (`/todo`; `/shopping`, its old path, redirects there). [`public/push-sw.js`](../public/push-sw.js), loaded into the generated service worker, shows it. Tokens FCM reports as gone are removed. The counting and the text are in [`functions/src/reminders.ts`](../functions/src/reminders.ts), tested from the root suite.
 
 ## Offline
 

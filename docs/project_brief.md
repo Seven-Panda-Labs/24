@@ -101,7 +101,7 @@ Comportamento: **mistura de tradições + novidades, com controlo do utilizador.
 
 ### 4.8 Notificações e lembretes
 
-- PWA push (Firebase Cloud Messaging) opcional / opt-in.
+- Fora de âmbito: os lembretes push foram retirados na 0.21.0 porque ninguém os usava.
 
 ---
 
@@ -121,7 +121,7 @@ Comportamento: **mistura de tradições + novidades, com controlo do utilizador.
 ## 6. Arquitetura técnica sugerida
 
 - **Frontend:** React + TypeScript + Vite; Tailwind CSS; Workbox.
-- **Backend:** Firebase (Auth, Firestore, Storage, FCM).
+- **Backend:** Firebase (Auth, Firestore, Storage).
 
 ---
 
@@ -168,7 +168,7 @@ Comportamento: **mistura de tradições + novidades, com controlo do utilizador.
 | **E3. Etiquetas & listas** | Sistema de tags, filtros, lista de compras agregada | Cores do Excel reproduzíveis |
 | **E4. Histórico & migração** | Script de importação, vista de anos passados, pesquisa | 2017-2025 migrados e navegáveis |
 | **E5. Sugestões** | Motor de scoring, UI de sugestões, regras por calendário | Sugestões aparecem em dias vazios |
-| **E6. Polimento & branding** | Design system ilustrado, microcopy festivo, fotos, lembretes | Look & feel aprovado; Lighthouse ≥ 90 |
+| **E6. Polimento & branding** | Design system ilustrado, microcopy festivo, fotos | Look & feel aprovado; Lighthouse ≥ 90 |
 
 ---
 

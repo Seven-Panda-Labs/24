@@ -1,6 +1,6 @@
 {
   "name": "24",
-  "version": "0.20.0",
+  "version": "0.21.0",
   "private": true,
   "license": "AGPL-3.0",
   "type": "module",
@@ -15,16 +15,16 @@
     "lint": "oxlint",
     "test": "vitest run",
     "test:rules": "firebase emulators:exec --only firestore,storage --project demo-24 \"vitest run --config vitest.config.rules.ts\"",
-    "check": "npm --prefix functions run build && npm run build && npm run lint && npm run test && npm run test:rules && npm run check:changelog",
+    "check": "npm run build && npm run lint && npm run test && npm run test:rules && npm run check:changelog",
     "check:changelog": "tsx scripts/verify-changelog.ts",
     "import:excel": "tsx scripts/import-excel.ts",
     "migrate:calendars": "tsx scripts/migrate-to-calendars.ts",
     "admin:grant": "tsx scripts/grant-admin.ts",
-    "check:licenses": "npm run licenses -- --start . && npm run licenses -- --start functions",
+    "check:licenses": "npm run licenses -- --start .",
     "licenses": "license-checker-rseidelsohn --production --summary --excludePrivatePackages --onlyAllow 'MIT;Apache-2.0;BSD-3-Clause;BSD-2-Clause;ISC;0BSD;MPL-2.0'",
     "setup:githooks": "git config core.hooksPath .githooks",
     "emulators": "firebase emulators:start --project demo-24",
-    "deploy": "npm run build && firebase deploy --only hosting,firestore:rules,firestore:indexes,storage,functions",
+    "deploy": "npm run build && firebase deploy --only hosting,firestore:rules,firestore:indexes,storage",
     "deploy:hosting": "npm run build && firebase deploy --only hosting"
   },
   "dependencies": {

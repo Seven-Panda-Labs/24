@@ -1,5 +1,11 @@
 # Änderungsprotokoll
 
+## [0.21.0] - 2026-12-02
+
+### Entfernt
+
+- Die Erinnerungen am Sonntag. Die Option verschwindet aus den Einstellungen, und 24 verschickt keine Benachrichtigungen mehr.
+
 ## [0.20.0] - 2026-11-11
 
 ### Hinzugefügt

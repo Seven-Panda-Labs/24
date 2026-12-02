@@ -5,9 +5,7 @@ import { useAccount } from '../account/AccessGate.tsx'
 import { useUser } from '../auth/AuthContext.tsx'
 import AccountsSettings from '../components/AccountsSettings.tsx'
 import { LANGUAGES } from '../i18n/index.ts'
-import RemindersSettings from '../components/RemindersSettings.tsx'
 import { auth } from '../services/firebase.ts'
-import { pushConfigured } from '../services/push.ts'
 import { applyTheme, storedTheme, THEMES, type Theme } from '../theme.ts'
 
 export default function SettingsPage() {
@@ -26,8 +24,6 @@ export default function SettingsPage() {
       <h1 className="font-display text-3xl font-bold text-primary">{t('settings.title')}</h1>
 
       {admin && <AccountsSettings />}
-
-      {pushConfigured && <RemindersSettings />}
 
       <section className="card flex flex-col gap-3">
         <h2 className="font-display text-lg font-bold">{t('language.label')}</h2>

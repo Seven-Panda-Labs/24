@@ -1,5 +1,11 @@
 # Changelog
 
+## [0.21.0] - 2026-12-02
+
+### Removed
+
+- The Sunday reminders. The option is gone from Settings and 24 no longer sends notifications.
+
 ## [0.20.0] - 2026-11-11
 
 ### Added
