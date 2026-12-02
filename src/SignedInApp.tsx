@@ -37,7 +37,7 @@ export default function SignedInApp() {
   )
 }
 
-/** Reminders already sent and saved links still open /shopping, with its ?year=. */
+/** Saved links still open /shopping, with its ?year=. */
 function OldShopping() {
   const { search } = useLocation()
   return <Navigate to={`/todo${search}`} replace />

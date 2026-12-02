@@ -378,15 +378,6 @@
     "offline": "Offline. Deine Änderungen bleiben gespeichert und werden synchronisiert, sobald du wieder online bist.",
     "refused": "Der Server hat eine Änderung abgelehnt, sie wurde rückgängig gemacht. Wenn das öfter passiert, lade die App neu."
   },
-  "reminders": {
-    "title": "Erinnerungen",
-    "help": "Sonntagabends, von November bis Weihnachten, eine Benachrichtigung mit dem, was noch zu kaufen, zu verpacken und zu füllen ist. Wird auf jedem Gerät einzeln eingeschaltet. Auf dem iPhone füge die App zuerst zum Home-Bildschirm hinzu.",
-    "enable": "Auf diesem Gerät einschalten",
-    "disable": "Auf diesem Gerät ausschalten",
-    "unsupported": "Dieser Browser unterstützt keine Benachrichtigungen.",
-    "denied": "Benachrichtigungen sind blockiert. Erlaube sie in den Browser-Einstellungen und versuche es noch einmal.",
-    "failed": "Die Erinnerungen konnten nicht geändert werden. Versuche es mit Verbindung noch einmal."
-  },
   "footer": {
     "changelog": "Neuigkeiten in Version {{version}} ansehen"
   },

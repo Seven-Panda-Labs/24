@@ -15,7 +15,7 @@ Node.js 24. Java 21+ for the emulators and `npm run test:rules`.
 ```bash
 git clone https://github.com/Seven-Panda-Labs/24.git
 cd 24
-npm install && npm --prefix functions install
+npm install
 npm run setup:githooks                 # once per clone
 cp .env.emulator.example .env.development.local
 npm run emulators                      # terminal 1
@@ -26,11 +26,11 @@ Details: [docs/emulators.md](docs/emulators.md). Using your own Firebase project
 
 ## Checks
 
-`npm run check` is what CI runs: functions build, app build (with typecheck), lint, tests, Firestore and Storage rules tests and the changelog check. If you change dependencies, also run `npm run check:licenses`. CI additionally runs Gitleaks.
+`npm run check` is what CI runs: app build (with typecheck), lint, tests, Firestore and Storage rules tests and the changelog check. If you change dependencies, also run `npm run check:licenses`. CI additionally runs Gitleaks.
 
 ## Version and changelog
 
-Every PR that changes what users see or get (the app, the rules, the functions) bumps the version: minor for features and visible changes, patch for fixes. `npm version minor --no-git-tag-version` (or `patch`) updates `package.json` and `package-lock.json`. Docs, tests, CI and refactors with no visible effect don't bump. The app shows the version in its footer and this changelog on its What's new page.
+Every PR that changes what users see or get (the app or the rules) bumps the version: minor for features and visible changes, patch for fixes. `npm version minor --no-git-tag-version` (or `patch`) updates `package.json` and `package-lock.json`. Docs, tests, CI and refactors with no visible effect don't bump. The app shows the version in its footer and this changelog on its What's new page.
 
 With the bump, add a section at the top of `change-log.md` (Portuguese), `change-log.en.md`, `change-log.de.md` and `change-log.fr.md`:
 

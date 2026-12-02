@@ -1,5 +1,11 @@
 # Registo de alterações
 
+## [0.21.0] - 2026-12-02
+
+### Removido
+
+- Os lembretes de domingo. A opção desaparece das Definições e o 24 deixa de enviar notificações.
+
 ## [0.20.0] - 2026-11-11
 
 ### Adicionado

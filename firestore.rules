@@ -56,19 +56,6 @@ service cloud.firestore {
       return data.name is string && data.name.size() <= 80 && data.email == email();
     }
 
-    // Push tokens of the user's devices and the language for reminders. Only
-    // the user reads or writes it; the reminder function uses the Admin SDK.
-    match /users/{uid} {
-      function validUser(data) {
-        return data.keys().hasOnly(['fcmTokens', 'language'])
-          && data.fcmTokens is list && data.fcmTokens.size() <= 10
-          && data.language is string && data.language.size() <= 10;
-      }
-
-      allow read, delete: if signedIn() && request.auth.uid == uid;
-      allow create, update: if signedIn() && request.auth.uid == uid && validUser(request.resource.data);
-    }
-
     // Everyone who has signed in, with their approval status. Approved people
     // see everyone, for the Share suggestions and, for the admin, the accounts
     // to approve; anyone else sees only their own entry.

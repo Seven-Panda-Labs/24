@@ -4,32 +4,21 @@ Deploy your own instance on your own Firebase project. Variables: [`configuratio
 
 ## Requirements
 
-- A Firebase project on the **Blaze** plan: Cloud Storage on new projects and the scheduled reminder function (Cloud Scheduler) need it. Set a billing alert. A family-sized instance stays within the free quotas.
+- A Firebase project on the **Blaze** plan: Cloud Storage needs it. Set a billing alert. A family-sized instance stays within the free quotas.
 - Node.js 24 and the [Firebase CLI](https://firebase.google.com/docs/cli).
 
 ## 1. Firebase project
 
 1. Create the project.
-2. Enable **Authentication** with the Google provider only, **Firestore** (production mode), **Storage** and **Hosting**. Put Firestore and Storage in one region near your users, e.g. `europe-west1` like the function: neither location can change later.
+2. Enable **Authentication** with the Google provider only, **Firestore** (production mode), **Storage** and **Hosting**. Put Firestore and Storage in one region near your users, e.g. `europe-west1`: neither location can change later.
 3. **Project settings → Your apps → Web**: register an app and copy `firebaseConfig` into `.env.production.local`. Set `VITE_FIREBASE_AUTH_DOMAIN` to the serving domain (`your-project.web.app`), not `firebaseapp.com`, or sign-in breaks on Safari/iOS.
-4. Optional, for reminders: **Project settings → Cloud Messaging → Web Push certificates**, generate a key pair and set `VITE_FIREBASE_VAPID_KEY`.
-5. Give the default compute service account the roles the function needs. It builds and runs `sendReminders`, and new projects grant it none. The project number is in **Project settings → General**.
-
-   ```bash
-   SA=PROJECT_NUMBER-compute@developer.gserviceaccount.com
-   for role in roles/cloudbuild.builds.builder roles/datastore.user roles/firebasecloudmessaging.admin; do
-     gcloud projects add-iam-policy-binding YOUR_PROJECT_ID --member=serviceAccount:$SA --role=$role --condition=None
-   done
-   ```
-
-   The first role lets Cloud Build build the function; the other two let it read calendars, drop stale tokens and send pushes.
 
 ## 2. Local setup
 
 ```bash
 git clone https://github.com/Seven-Panda-Labs/24.git
 cd 24
-npm install && npm --prefix functions install
+npm install
 cp .env.example .env.production.local
 cp .firebaserc.example .firebaserc
 npx firebase login
@@ -44,7 +33,7 @@ npx firebase use --add YOUR_PROJECT_ID
 npm run deploy
 ```
 
-Builds and deploys Hosting, Firestore rules and indexes, Storage rules and the `sendReminders` function (Gen 2, `europe-west1`; the CLI enables Cloud Scheduler and the other APIs it needs on the first deploy). Hosting only: `npm run deploy:hosting`.
+Builds and deploys Hosting, Firestore rules and indexes and Storage rules. Hosting only: `npm run deploy:hosting`.
 
 The Storage rules check in Firestore who is in each calendar. On the first deploy the CLI asks to grant Storage access to Firestore for these cross-service rules; accept, or every photo upload is refused.
 
@@ -70,6 +59,16 @@ The script copies calendars, tags, photos and feedback, and skips calendars alre
 
 0.19.0 adds account approval, and everyone signed in before it counts as pending. Make yourself the admin first (step 4.4), then deploy, then approve the others in Settings.
 
+## Upgrading to 0.21.0
+
+0.21.0 removes the reminders, and `npm run deploy` no longer deploys functions. Delete the one already deployed, which also removes its Cloud Scheduler job:
+
+```bash
+npx firebase functions:delete sendReminders --region europe-west1 --force
+```
+
+The roles given to the default compute service account for it (`cloudbuild.builds.builder`, `datastore.user`, `firebasecloudmessaging.admin`) can go too, and so can the `users` collection in Firestore, which the rules no longer open to anyone.
+
 ## Troubleshooting
 
 | Symptom | Check |
@@ -77,6 +76,3 @@ The script copies calendars, tags, photos and feedback, and skips calendars alre
 | Login fails in production | Authorized domains; OAuth client origins and redirect URI |
 | Login fails on Safari/iOS | `VITE_FIREBASE_AUTH_DOMAIN` is the serving domain |
 | `Missing VITE_*` | `.env.production.local` complete before build |
-| Functions deploy: `missing permission on the build service account` | The service account roles in [step 1.5](#1-firebase-project) |
-| No reminders option in Settings | `VITE_FIREBASE_VAPID_KEY` set before the build |
-| Reminders on but nothing arrives | It runs on Sundays, 1 November to 24 December, and skips people with nothing left; check the `sendReminders` logs. On iPhone the app must be installed on the home screen |

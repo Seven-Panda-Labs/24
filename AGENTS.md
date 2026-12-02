@@ -35,7 +35,7 @@ Enforced by hooks, see [Enforcement](#enforcement).
    ```bash
    npm run check
    ```
-   It runs the functions build, the app build (typecheck included), lint, tests, Firestore and Storage rules tests and the changelog check. Read its exit status, not grepped output.
+   It runs the app build (typecheck included), lint, tests, Firestore and Storage rules tests and the changelog check. Read its exit status, not grepped output.
 5. **Commit** only when the user explicitly asks.
 6. Push the **branch** (not `main`):
    ```bash
@@ -66,7 +66,7 @@ Enforced by hooks, see [Enforcement](#enforcement).
 
 Users see the version in the app's footer and read the changelog on its What's new page, so they must stay current.
 
-- **Every PR that changes what users see or get** (the app, the Firestore or Storage rules, the functions) bumps the version and adds an entry at the top of **every** changelog, `change-log.md` (pt-PT), `change-log.en.md`, `change-log.de.md` and `change-log.fr.md`, as `## [X.Y.Z] - YYYY-MM-DD`.
+- **Every PR that changes what users see or get** (the app, the Firestore or Storage rules) bumps the version and adds an entry at the top of **every** changelog, `change-log.md` (pt-PT), `change-log.en.md`, `change-log.de.md` and `change-log.fr.md`, as `## [X.Y.Z] - YYYY-MM-DD`.
 - **Minor** for features and visible changes, **patch** for fixes: `npm version minor --no-git-tag-version` (or `patch`) updates `package.json` and `package-lock.json` together.
 - Docs, tests, CI and refactors with no visible effect don't bump.
 - If `main` reaches your version before your PR merges, bump again when you update the branch.

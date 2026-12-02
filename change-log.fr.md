@@ -1,5 +1,11 @@
 # Journal des modifications
 
+## [0.21.0] - 2026-12-02
+
+### Supprimé
+
+- Les rappels du dimanche. L’option disparaît des Paramètres et 24 n’envoie plus de notifications.
+
 ## [0.20.0] - 2026-11-11
 
 ### Ajouté

@@ -378,15 +378,6 @@
     "offline": "Hors ligne. Tes modifications sont gardées et se synchronisent dès que la connexion revient.",
     "refused": "Le serveur a refusé une modification, elle a été annulée. Si ça continue, recharge l’app."
   },
-  "reminders": {
-    "title": "Rappels",
-    "help": "Le dimanche soir, de novembre à Noël, une notification avec ce qu’il reste à acheter, emballer et remplir. À activer sur chaque appareil. Sur iPhone, installe d’abord l’app sur l’écran d’accueil.",
-    "enable": "Activer sur cet appareil",
-    "disable": "Désactiver sur cet appareil",
-    "unsupported": "Ce navigateur ne gère pas les notifications.",
-    "denied": "Les notifications sont bloquées. Autorise-les dans les réglages du navigateur et réessaie.",
-    "failed": "Impossible de modifier les rappels. Réessaie avec une connexion."
-  },
   "footer": {
     "changelog": "Voir les nouveautés de la version {{version}}"
   },
